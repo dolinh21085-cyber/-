@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hangeul Garden 🦫</title>
+<style>
+:root{
+  --bg:#f4f1e8; --card:#fffdf7; --green:#78966f; --dark:#344238;
+  --soft:#e5ecdf; --accent:#d7b77a; --muted:#7b857d;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--dark)}
+button{font:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#344238;color:white;padding:24px 16px;position:fixed;top:0;bottom:0}
+.logo{font-size:23px;font-weight:800;padding:8px 10px 24px}
+.logo span{font-size:30px}
+.nav button{width:100%;border:0;background:transparent;color:#dfe8dc;text-align:left;padding:13px 14px;border-radius:12px;margin:4px 0}
+.nav button:hover,.nav button.active{background:#506452;color:white}
+.progress-box{margin:28px 10px;padding:15px;border-radius:16px;background:#435448}
+.progress-bar{height:8px;background:#64766a;border-radius:10px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;width:0;background:#d7b77a}
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px;max-width:1300px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.user-progress{background:var(--card);padding:9px 14px;border-radius:20px;box-shadow:0 4px 15px #0000000d}
+.page{display:none}.page.active{display:block}
+.hero{background:var(--green);color:white;border-radius:28px;padding:32px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
+.hero h1{font-size:36px;margin:0 0 8px}.hero p{opacity:.9}
+.capy{font-size:100px;filter:drop-shadow(0 8px 5px #0002)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:22px}
+.card{background:var(--card);padding:22px;border-radius:20px;box-shadow:0 5px 20px #0000000a}
+.card h3{margin-top:0}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--green);color:white;font-weight:700}
+.btn.secondary{background:var(--soft);color:var(--dark)}
+.section-title{margin:30px 0 14px}
+.word-card{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.word{font-size:30px;font-weight:800}.roman{color:var(--muted);font-size:14px}.meaning{margin-top:4px}
+.sound{border:0;width:44px;height:44px;border-radius:50%;background:var(--soft);font-size:20px}
+.lesson{border-left:5px solid var(--green)}
+.lesson small{color:var(--muted)}
+.topik-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.level{background:var(--card);border-radius:20px;padding:22px;border:1px solid #e2e4dc}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:var(--soft);font-size:12px;font-weight:700}
+.quiz{background:var(--card);padding:28px;border-radius:22px;max-width:700px}
+.option{display:block;width:100%;text-align:left;margin:10px 0;padding:14px;border:1px solid #dfe4db;background:white;border-radius:12px}
+.option.correct{background:#dfeedd;border-color:#78966f}.option.wrong{background:#f3dddd;border-color:#bb7777}
+.notice{margin-top:15px;color:var(--muted);font-size:14px}
+@media(max-width:760px){
+ .sidebar{position:static;width:100%;height:auto}.app{display:block}.main{margin:0;width:100%;padding:18px}.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.nav button{font-size:12px;text-align:center}.progress-box{display:none}
+ .hero{padding:24px}.hero h1{font-size:27px}.capy{font-size:70px}.topbar{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><span>🦫</span> Hangeul Garden</div>
+  <div class="nav">
+    <button class="active" onclick="showPage('home',this)">🏡 Trang chủ</button>
+    <button onclick="showPage('vocab',this)">📚 Từ vựng</button>
+    <button onclick="showPage('lessons',this)">🌱 Bài học</button>
+    <button onclick="showPage('topik',this)">🎓 TOPIK</button>
+    <button onclick="showPage('practice',this)">✏️ Luyện tập</button>
+  </div>
+  <div class="progress-box">
+    <div>Tiến độ của bạn</div>
+    <strong id="sideProgress">0%</strong>
+    <div class="progress-bar"><div class="progress-fill" id="sideFill"></div></div>
+    <small>Tiến độ được lưu tự động</small>
+  </div>
+</aside>
+
+<main class="main">
+<div class="topbar">
+  <div><strong id="dateGreeting">오늘도 화이팅! 🌿</strong></div>
+  <div class="user-progress">⭐ <span id="points">0</span> điểm</div>
+</div>
+
+<section id="home" class="page active">
+  <div class="hero">
+    <div><h1>안녕하세요! 👋</h1><p>Học tiếng Hàn từng chút một cùng capybara.</p>
+      <button class="btn" onclick="showPage('lessons')">Bắt đầu học →</button>
+    </div>
+    <div class="capy">🦫</div>
+  </div>
+  <h2 class="section-title">Hôm nay học gì?</h2>
+  <div class="cards">
+    <div class="card"><h3>📖 Từ vựng</h3><p>Học những từ tiếng Hàn cơ bản.</p><button class="btn secondary" onclick="showPage('vocab')">Học từ</button></div>
+    <div class="card"><h3>🌱 Bài học</h3><p>15 bài từ chào hỏi đến mua sắm.</p><button class="btn secondary" onclick="showPage('lessons')">Xem bài học</button></div>
+    <div class="card"><h3>🎓 TOPIK</h3><p>Khám phá lộ trình TOPIK I → TOPIK II.</p><button class="btn secondary" onclick="showPage('topik')">Xem TOPIK</button></div>
+  </div>
+</section>
+
+<section id="vocab" class="page">
+<h1>📚 Từ vựng</h1><p>Nhấn 🔊 để nghe phát âm bằng giọng đọc của trình duyệt.</p>
+<div class="cards" id="vocabList"></div>
+</section>
+
+<section id="lessons" class="page">
+<h1>🌱 Bài học</h1><p>Hoàn thành từng bài để tăng tiến độ.</p>
+<div class="cards" id="lessonList"></div>
+</section>
+
+<section id="topik" class="page">
+<h1>🎓 Lộ trình TOPIK</h1><div class="topik-grid">
+<div class="level"><span class="badge">BEGINNER</span><h2>TOPIK I</h2><p>TOPIK 1–2: từ vựng, ngữ pháp và giao tiếp cơ bản.</p><button class="btn" onclick="addPoints(10)">Bắt đầu</button></div>
+<div class="level"><span class="badge">INTERMEDIATE</span><h2>TOPIK II</h2><p>TOPIK 3–4: đọc hiểu, viết và diễn đạt ý kiến.</p><button class="btn" onclick="addPoints(10)">Bắt đầu</button></div>
+<div class="level"><span class="badge">ADVANCED</span><h2>TOPIK II</h2><p>TOPIK 5–6: ngôn ngữ học thuật và văn bản phức tạp.</p><button class="btn" onclick="addPoints(10)">Bắt đầu</button></div>
+</div>
+</section>
+
+<section id="practice" class="page">
+<h1>✏️ Luyện tập</h1>
+<div class="quiz">
+<h2>“학교” nghĩa là gì?</h2>
+<button class="option" onclick="answer(this,false)">A. Nhà</button>
+<button class="option" onclick="answer(this,true)">B. Trường học</button>
+<button class="option" onclick="answer(this,false)">C. Thư viện</button>
+<button class="option" onclick="answer(this,false)">D. Công viên</button>
+<p id="quizResult" class="notice"></p>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+const vocab=[
+ ["안녕하세요","annyeonghaseyo","Xin chào"],
+ ["학교","hakgyo","Trường học"],
+ ["학생","haksaeng","Học sinh / sinh viên"],
+ ["친구","chingu","Bạn bè"],
+ ["책","chaek","Sách"],
+ ["물","mul","Nước"],
+ ["밥","bap","Cơm / bữa ăn"],
+ ["사랑","sarang","Tình yêu"],
+ ["공부","gongbu","Học tập"],
+ ["감사합니다","gamsahamnida","Cảm ơn"]
+];
+
+const lessons=[
+ ["Bài 1","안녕하세요","Chào hỏi"],
+ ["Bài 2","학교","Trường học"],
+ ["Bài 3","일상생활","Sinh hoạt hằng ngày"],
+ ["Bài 4","가족","Gia đình"],
+ ["Bài 5","시간","Thời gian"],
+ ["Bài 6","날짜","Ngày tháng"],
+ ["Bài 7","쇼핑","Mua sắm"],
+ ["Bài 8","음식","Đồ ăn"],
+ ["Bài 9","교통","Giao thông"],
+ ["Bài 10","취미","Sở thích"],
+ ["Bài 11","여행","Du lịch"],
+ ["Bài 12","날씨","Thời tiết"],
+ ["Bài 13","학교생활","Cuộc sống ở trường"],
+ ["Bài 14","건강","Sức khỏe"],
+ ["Bài 15","복습","Ôn tập"]
+];
+
+let state=JSON.parse(localStorage.getItem("hangeulGarden"))||{points:0,completed:[]};
+
+function save(){localStorage.setItem("hangeulGarden",JSON.stringify(state));updateProgress();}
+function addPoints(n){state.points+=n;save();alert("🦫 Tuyệt vời! +"+n+" điểm");}
+function speak(text){
+ if(!("speechSynthesis" in window)){alert("Trình duyệt của bạn không hỗ trợ phát âm.");return}
+ speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=.85;speechSynthesis.speak(u);
+}
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderVocab(){
+ document.getElementById("vocabList").innerHTML=vocab.map(v=>`
+ <div class="card word-card">
+  <div><div class="word">${v[0]}</div><div class="roman">${v[1]}</div><div class="meaning">${v[2]}</div></div>
+  <button class="sound" onclick="speak('${v[0]}')" title="Nghe phát âm">🔊</button>
+ </div>`).join("");
+}
+function renderLessons(){
+ document.getElementById("lessonList").innerHTML=lessons.map((l,i)=>{
+ let done=state.completed.includes(i);
+ return `<div class="card lesson"><small>${l[0]}</small><h3>${l[1]}</h3><p>${l[2]}</p>
+ <button class="btn ${done?'secondary':''}" onclick="completeLesson(${i})">${done?'✓ Đã hoàn thành':'Hoàn thành bài'}</button></div>`
+ }).join("");
+}
+function completeLesson(i){
+ if(!state.completed.includes(i)){state.completed.push(i);state.points+=20;save();renderLessons();alert("🌱 Hoàn thành bài học! +20 điểm");}
+}
+function updateProgress(){
+ document.getElementById("points").textContent=state.points;
+ let percent=Math.round(state.completed.length/lessons.length*100);
+ document.getElementById("sideProgress").textContent=percent+"%";
+ document.getElementById("sideFill").style.width=percent+"%";
+}
+function answer(el,correct){
+ document.querySelectorAll(".option").forEach(x=>x.disabled=true);
+ el.classList.add(correct?"correct":"wrong");
+ document.getElementById("quizResult").textContent=correct?"🎉 Chính xác! +10 điểm":"💡 Chưa đúng. Đáp án là B. Trường học.";
+ if(correct)addPoints(10);
+}
+renderVocab();renderLessons();updateProgress();
+</script>
+</body>
+</html>
